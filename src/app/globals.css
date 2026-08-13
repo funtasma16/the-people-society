@@ -1,0 +1,323 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #0a0a0a;
+  --surface: #141414;
+  --foreground: #f4f1ec;
+  --muted: #8a8680;
+  --border: rgba(244, 241, 236, 0.12);
+  --accent: #c45c3a;
+  --navbar-height: 4rem; /* matches nav h-16 */
+}
+
+@media (min-width: 768px) {
+  :root {
+    --navbar-height: 5rem; /* matches nav md:h-20 */
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Section top border lands on the same line as the scrolled header bottom border */
+  scroll-padding-top: var(--navbar-height);
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .motion-safe\:animate-pulse,
+  .animate-marquee,
+  .animate-fade-up {
+    animation: none !important;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--foreground);
+}
+
+/* Hero media: video is off-screen; canvas paints frames. Kill any native chrome. */
+.hero-video-root {
+  background: #0a0a0a;
+}
+
+.hero-video-root .hero-video-poster {
+  transition: opacity 280ms ease;
+}
+
+.hero-video-root.is-live .hero-video-poster {
+  opacity: 0;
+}
+
+.hero-video {
+  position: absolute !important;
+  left: -9999px !important;
+  top: 0 !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  -webkit-appearance: none !important;
+}
+
+.hero-video::-webkit-media-controls,
+.hero-video::-webkit-media-controls-enclosure,
+.hero-video::-webkit-media-controls-panel,
+.hero-video::-webkit-media-controls-overlay-play-button,
+.hero-video::-webkit-media-controls-play-button,
+.hero-video::-webkit-media-controls-start-playback-button,
+.hero-video::-webkit-media-controls-timeline,
+.hero-video::-webkit-media-controls-current-time-display,
+.hero-video::-webkit-media-controls-time-remaining-display,
+.hero-video::-webkit-media-controls-mute-button,
+.hero-video::-webkit-media-controls-toggle-closed-captions-button,
+.hero-video::-webkit-media-controls-volume-slider,
+.hero-video::-webkit-media-controls-fullscreen-button {
+  display: none !important;
+  -webkit-appearance: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  max-width: 0 !important;
+  max-height: 0 !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Subtle film grain */
+.grain::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .label {
+    @apply text-[11px] font-medium uppercase tracking-label text-muted;
+  }
+}
+
+/* Dark custom scrollbar */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 241, 236, 0.22) transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(244, 241, 236, 0.22);
+  border-radius: 999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(244, 241, 236, 0.38);
+}
+
+/* Policy modal enter/exit */
+.policy-backdrop {
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.policy-backdrop.is-open {
+  opacity: 1;
+}
+
+.policy-panel {
+  opacity: 0;
+  transform: translateY(16px) scale(0.97);
+  transition:
+    opacity 280ms ease,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.policy-panel.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .policy-backdrop,
+  .policy-panel {
+    transition: none !important;
+  }
+
+  .guestlist-success,
+  .guestlist-error {
+    animation: none !important;
+  }
+}
+
+@keyframes guestlist-success-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes guestlist-error-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(2px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+  85% {
+    transform: translateX(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+.guestlist-success {
+  animation: guestlist-success-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.guestlist-error {
+  animation: guestlist-error-in 420ms ease both;
+}
+
+/* Checkout ticket select / unselect */
+.checkout-ticket {
+  border-color: var(--border);
+  background-color: transparent;
+  transition:
+    border-color 280ms ease,
+    background-color 280ms ease,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms ease;
+}
+
+.checkout-ticket.is-selected {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background-color: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.checkout-ticket.is-selecting {
+  animation: checkout-ticket-select 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.checkout-ticket.is-unselecting {
+  animation: checkout-ticket-unselect 320ms ease both;
+}
+
+.checkout-qty {
+  display: inline-block;
+}
+
+.checkout-qty.is-bump {
+  animation: checkout-qty-bump 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.checkout-summary-enter {
+  animation: checkout-summary-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes checkout-ticket-select {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes checkout-ticket-unselect {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  40% {
+    transform: scale(0.985);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes checkout-qty-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes checkout-summary-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkout-ticket,
+  .checkout-ticket.is-selecting,
+  .checkout-ticket.is-unselecting,
+  .checkout-qty.is-bump,
+  .checkout-summary-enter {
+    animation: none !important;
+    transition: none !important;
+  }
+}
